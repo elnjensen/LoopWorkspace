@@ -244,7 +244,7 @@ jobs:
   build:
     name: Build
     needs: [check_status]
-    runs-on: namespace-profile-loop
+    runs-on: ${{ vars.MACOS_RUNNER || 'xcode-27' }}
     permissions:
       contents: write
     outputs:
