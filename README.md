@@ -5,7 +5,7 @@ GitHub builds the Loop app for free, but during US business hours it often has n
 If you can't wait, you can pay another company for the Mac that does the build. You still start every action from GitHub, the same way as before. These instructions use a company called Namespace, which works with personal and organization GitHub accounts.
 
 > [!NOTE]
-> This is experimental. LoopKit's own workflow files do not support it yet, so you need to replace four files in your fork (step 3).
+> This is experimental. LoopKit's own workflow files do not support it yet, so you need to copy a small change into your fork (step 3).
 
 ## Before you decide
 
@@ -52,23 +52,31 @@ Choose the operating system first, because the other options change to match it.
 
 When everything matches the table, create the profile.
 
-## 3. Replace four files in your fork
+## 3. Copy the changes into your fork
 
-> [!IMPORTANT]
-> If you added customizations to `build_loop.yml`, copy them somewhere first. Replacing the file erases them, and you will need to paste them back into the new file.
+The changes are in the [`main-macos-runner`](https://github.com/elnjensen/LoopWorkspace/tree/main-macos-runner) branch of the `elnjensen` fork. It is Loop 3.14.16 with four workflow files edited. You bring it into your own `main` branch with a pull request that you open and merge yourself. If your `main` is older, this also updates it to 3.14.16.
 
-First, sync your fork so it has the latest version of the branch you build. The `main` files are for Loop 3.14.16.
+1. Copy this address into your browser, and replace `YOUR-USERNAME` with your GitHub username or organization:
 
-Then, for each file below, open the link for your branch and use the copy button to copy the whole file. In your fork, choose the same branch, open the file with the same name in `.github/workflows`, click the pencil, replace everything, and commit.
+   ```
+   https://github.com/YOUR-USERNAME/LoopWorkspace/compare/main...elnjensen:LoopWorkspace:main-macos-runner
+   ```
 
-| File | If you build `main` | If you build `dev` |
-|:--|:--|:--|
-| `validate_secrets.yml` | [main version](https://github.com/elnjensen/LoopWorkspace/blob/main-macos-runner/.github/workflows/validate_secrets.yml) | [dev version](https://github.com/elnjensen/LoopWorkspace/blob/macos-runner/.github/workflows/validate_secrets.yml) |
-| `add_identifiers.yml` | [main version](https://github.com/elnjensen/LoopWorkspace/blob/main-macos-runner/.github/workflows/add_identifiers.yml) | [dev version](https://github.com/elnjensen/LoopWorkspace/blob/macos-runner/.github/workflows/add_identifiers.yml) |
-| `create_certs.yml` | [main version](https://github.com/elnjensen/LoopWorkspace/blob/main-macos-runner/.github/workflows/create_certs.yml) | [dev version](https://github.com/elnjensen/LoopWorkspace/blob/macos-runner/.github/workflows/create_certs.yml) |
-| `build_loop.yml` | [main version](https://github.com/elnjensen/LoopWorkspace/blob/main-macos-runner/.github/workflows/build_loop.yml) | [dev version](https://github.com/elnjensen/LoopWorkspace/blob/macos-runner/.github/workflows/build_loop.yml) |
+2. **Check the boxes at the top of the page before you continue:**
+   - **base repository** is **your** fork, not `LoopKit/LoopWorkspace`, and **base** is `main`
+   - **head repository** is `elnjensen/LoopWorkspace`, and **compare** is `main-macos-runner`
+3. Click **Create pull request**. On the next page, click **Create pull request** again.
+4. Click **Merge pull request**, then **Confirm merge**.
 
-Do not mix files from the two columns.
+**If you have customizations in `build_loop.yml`:** they are usually kept. If GitHub says there are conflicts, close the pull request without merging. Copy your customizations somewhere, remove them from `build_loop.yml`, repeat the steps above, then paste them back in.
+
+**When you sync your fork later:** GitHub will say your branch is ahead of LoopKit's. That is expected. Choose **Update branch**, not **Discard commits**, which would remove these changes.
+
+**If you build `dev`:** use this address instead, and check that **base** is `dev` and **compare** is `macos-runner`:
+
+```
+https://github.com/YOUR-USERNAME/LoopWorkspace/compare/dev...elnjensen:LoopWorkspace:macos-runner
+```
 
 ## 4. Add the variable
 
@@ -91,7 +99,7 @@ If you use an organization and add the variable there, set its repository access
 
 ## 5. Build
 
-Run **4. Build Loop** as usual, and choose the branch you changed. See [Build the App](https://loopkit.github.io/loopdocs/browser/build-yml/) in LoopDocs.
+Run **4. Build Loop** as usual, and choose `main` (or `dev`, if that is the branch you changed). See [Build the App](https://loopkit.github.io/loopdocs/browser/build-yml/) in LoopDocs.
 
 To check that it worked, open the **Build** job and look at **Set up job**. It should name a Namespace runner.
 
@@ -102,7 +110,7 @@ While the variable is set:
 
 ## Go back to free builds
 
-Delete the `MACOS_RUNNER` variable. Your next build uses the free GitHub Macs. You can leave the four files as they are.
+Delete the `MACOS_RUNNER` variable. Your next build uses the free GitHub Macs. You can leave the changes from step 3 in place.
 
 If you are finished with Namespace, also remove its access: in GitHub, open **Settings** for your personal account or organization, find the installed GitHub Apps, and uninstall Namespace.
 
@@ -112,5 +120,5 @@ If you are finished with Namespace, also remove its access: in GitHub, open **Se
 |:--|:--|
 | The job stays **Queued** for more than 10 minutes | Cancel the run. Check that `MACOS_RUNNER` is exactly `namespace-profile-loop`, that the profile is named `loop`, and that Namespace can access `LoopWorkspace`. |
 | **Select Xcode version** fails | The Mac does not have the Xcode version that Loop needs. Delete `MACOS_RUNNER` and build with GitHub. |
-| "was not acquired by Runner of type hosted" | The job used a GitHub Mac. Check that the variable is in the right repository, and that you replaced the files on the branch you are building. |
+| "was not acquired by Runner of type hosted" | The job used a GitHub Mac. Check that the variable is in the right repository, and that you finished step 3 for the branch you are building. |
 | Any other error | See [Errors with Browser](https://loopkit.github.io/loopdocs/browser/bb-errors/) in LoopDocs. |
